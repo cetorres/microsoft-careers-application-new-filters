@@ -8,14 +8,14 @@
  * Author: Carlos E. Torres <cetorres@cetorres.com>
  * GitHub: https://github.com/cetorres
  * Created: 06-13-2026
- * Updated: 07-08-2026
+ * Updated: 12-15-2026
  */
 
 let tabListElem;
 let spinnerElem;
 let spinnerElemParent;
 
-// Filters for Screen and Interview status.
+// Filters for Screen, Interview, Offer, and Hire status.
 // Add more to capture more different status.
 const filters = [
 	{
@@ -29,8 +29,23 @@ const filters = [
 		total: 0,
 		button: null,
 		badgeLoader: null
+	},
+	{
+		name: 'Offer',
+		total: 0,
+		button: null,
+		badgeLoader: null
+	},
+	{
+		name: 'Hire',
+		total: 0,
+		button: null,
+		badgeLoader: null
 	}
 ];
+
+// Choose to show or not filters that have zero items
+const showZeroTotalFilters = false;
 
 const loadElements = () => {
 	spinnerElem = document.querySelector('span[class*="spinner-module_spinner"]');
@@ -56,6 +71,13 @@ const runAfterSpinner = () => {
 	filters.forEach((filter) => {
 		filter.total = [...document.querySelectorAll('div[class*="status-"]')].filter(el => el.textContent.trim().toLowerCase().includes(filter.name.toLowerCase())).length;
 		filter.badgeLoader.remove();
+		if (filter.total == 0 && !showZeroTotalFilters) {
+			filter.button.remove();
+			return;
+		}
+		else {
+			tabListElem.append(filter.button);
+		}
 		addBadge(filter);
 	});
 }
@@ -72,7 +94,9 @@ const addNewButton = (filter) => {
 	newButton.innerHTML = `<span class="tabs-module_label__kptmQ">${filter.name}</span>`;
 	newButton.append(filter.badgeLoader);
 	filter.button = newButton;
-	tabListElem.append(filter.button);
+	if (showZeroTotalFilters) {
+		tabListElem.append(filter.button);
+	}
 }
 
 const addBadge = (filter) => {
